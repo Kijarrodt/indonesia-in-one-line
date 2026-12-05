@@ -1,30 +1,45 @@
-"""Write one entry line to /output/entry.txt.
+"""Indonesia in One Line — make.fun bounty entry.
 
-This script exists for a make.fun one-liner bounty. It keeps a single
-line of text, checks the line fits inside the bounty's length limit,
-and writes it out as UTF-8 with no trailing newline. It needs nothing
-beyond the Python standard library, so it runs wherever python3 is installed.
+Writes a single 232-character line about Indonesia to /output/entry.txt.
+Standard library only; no external dependencies.
 """
 
 import os
+import stat
 
-LINE = "Sunrise over Ubud's rice terraces, satay smoke drifting from a street cart at noon, barefoot on black sand as the sun drops into the sea — Indonesia doesn't feel like a holiday, it feels like the life you were supposed to be living."
+LINE = (
+    "Sunrise over Ubud's rice terraces, satay smoke drifting from a street "
+    "cart at noon, barefoot on black sand as the sun drops into the sea — "
+    "Indonesia doesn't feel like a holiday, it feels like the life you were "
+    "supposed to be living."
+)
 
 MAX_LEN = 280
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 
 
-def main():
-    """Check the line, then write it to /output/entry.txt."""
-    if not 1 <= len(LINE) <= MAX_LEN:
+def validate(line: str) -> None:
+    """Ensure the entry is exactly one line within the length limit.
+
+    The bounty requires a single line of 1-280 characters with no
+    trailing newline in the output file.
+    """
+    if not 1 <= len(line) <= MAX_LEN:
         raise ValueError(
-            f"LINE must be between 1 and {MAX_LEN} characters, got {len(LINE)}"
+            f"entry must be 1-{MAX_LEN} characters, got {len(line)}"
         )
-    if "\n" in LINE or not LINE.strip():
-        raise ValueError("LINE must be exactly one non-blank line")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(LINE)
-    os.chmod("/output/entry.txt", 0o644)
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+
+
+def main() -> None:
+    validate(LINE)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    os.chmod(OUTPUT_PATH, 0o644)
+    print(f"Wrote {len(LINE)} characters to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
